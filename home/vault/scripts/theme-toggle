@@ -25,7 +25,7 @@ light_cursor="capitaine-cursors"
 dark_cursor="capitaine-cursors-light"
 default_mode="dark"
 # font and size of GTK programs, Firefox's own menus and tabs included
-ui_font="Hack 8"
+ui_font="Hack 9"
 
 config="${XDG_CONFIG_HOME:-$HOME/.config}"
 xs_conf="$config/xsettingsd/xsettingsd.conf"

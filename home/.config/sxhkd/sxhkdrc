@@ -72,13 +72,13 @@ super + 9
 super + 0
 	bspc desktop -f ^10
 
-# go to next desktop on this monitor
+# go to next desktop, crossing to the other monitor at the ends
 alt + k
-	bspc desktop -f next.local
+	bspc desktop -f next
 
-# go to previous desktop on this monitor
+# go to previous desktop, crossing to the other monitor at the ends
 alt + j
-	bspc desktop -f prev.local
+	bspc desktop -f prev
 
 # go to the other monitor, or send the window there
 alt + o

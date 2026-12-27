@@ -151,9 +151,9 @@ Passwords, keys and browser data are not in this repository.
 | `alt + q` | close window |
 | `alt + tab` | last used window; hold `alt` and keep tapping `tab` for the others (`shift`: backwards) |
 | `alt + o` / `alt + shift + o` | go to the other monitor / send the window there |
-| `alt + j` / `alt + k` | previous / next desktop on this monitor |
+| `alt + j` / `alt + k` | previous / next desktop, crossing to the other monitor at the ends |
 | `super + 1` to `super + 0` | go to desktop 1 to 10 of the main monitor (or click it in the bar) |
-| `alt + shift + j` / `alt + shift + k` | move window to previous / next desktop |
+| `alt + shift + j` / `alt + shift + k` | move window to previous / next desktop, also across monitors |
 | `alt + t` / `alt + s` / `alt + f` | tiled / floating / fullscreen |
 | `alt + z` | one window at a time, on or off |
 | `alt + F1` / `F2` / `F3` / `F4` | mute / volume down / volume up / mute microphone |
