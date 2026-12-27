@@ -35,5 +35,9 @@ done
 # mousepad lists the documents that were open; keep their paths out of here
 sed -i "s/^session=.*/session=['1;;+']/" home/.config/glib-2.0/settings/keyfile
 cp -p "$HOME"/vault/scripts/* home/vault/scripts/
+for d in "$HOME"/.config/mozilla/firefox/*.default-esr; do
+	[ ! -e "$d/user.js" ] || cp "$d/user.js" firefox/
+	[ ! -e "$d/chrome/userChrome.css" ] || cp "$d/chrome/userChrome.css" firefox/chrome/
+done
 
 git status --short

@@ -1,0 +1,104 @@
+#!/usr/bin/python3
+# cursor-size: make the Capitaine cursors smaller than their smallest size (24).
+#
+#   cursor-size 20       both themes at 20 px
+#   cursor-size reset    back to the original 24 px
+#
+# Writes resized copies to ~/.local/share/icons, which programs read before
+# /usr/share/icons, then reloads the current cursor through cursor-menu.
+# Needs the package: capitaine-cursors
+
+import os
+import shutil
+import struct
+import subprocess
+import sys
+
+THEMES = ("capitaine-cursors", "capitaine-cursors-light")
+SYSTEM = "/usr/share/icons/"
+LOCAL = (os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")) + "/icons/"
+MARK = "/made-by-cursor-size"   # only folders with this file are ever replaced
+IMAGE = 0xFFFD0002
+SOURCE, LARGE = 120, 48         # size to shrink from; size kept for previews and scaled programs
+
+
+def read(path):
+    """The images of a cursor file: {size: [(w, h, xhot, yhot, delay, pixels)]}"""
+    with open(path, "rb") as f:
+        data = f.read()
+    out = {}
+    for i in range(struct.unpack_from("<I", data, 12)[0]):
+        kind, size, at = struct.unpack_from("<III", data, 16 + 12 * i)
+        if kind == IMAGE:
+            w, h, xhot, yhot, delay = struct.unpack_from("<IIIII", data, at + 16)
+            out.setdefault(size, []).append((w, h, xhot, yhot, delay, data[at + 36:at + 36 + 4 * w * h]))
+    return out
+
+
+def write(path, images):
+    pos, toc, body = 16 + 12 * len(images), b"", b""
+    for size, (w, h, xhot, yhot, delay, pixels) in images:
+        toc += struct.pack("<III", IMAGE, size, pos + len(body))
+        body += struct.pack("<IIIIIIIII", 36, IMAGE, size, 1, w, h, xhot, yhot, delay) + pixels
+    with open(path, "wb") as f:
+        f.write(b"Xcur" + struct.pack("<III", 16, 0x10000, len(images)) + toc + body)
+
+
+def spans(old, new):
+    """For each new pixel, the old ones it covers and how much of each."""
+    step, out = old / new, []
+    for i in range(new):
+        a, b = i * step, (i + 1) * step
+        out.append([(p, (min(b, p + 1) - max(a, p)) / step) for p in range(int(a), min(old, int(b - 1e-9) + 1))])
+    return out
+
+
+def shrink(image, size):
+    w, h, xhot, yhot, delay, px = image
+    nw, nh = max(1, round(w * size / SOURCE)), max(1, round(h * size / SOURCE))
+    across, out = spans(w, nw), bytearray()
+    rows = [[sum(px[4 * (y * w + p) + c] * k for p, k in s) for s in across for c in range(4)] for y in range(h)]
+    for s in spans(h, nh):
+        out += bytes(min(255, round(sum(rows[y][i] * k for y, k in s))) for i in range(4 * nw))
+    return nw, nh, min(nw - 1, xhot * nw // w), min(nh - 1, yhot * nh // h), delay, bytes(out)
+
+
+def build(theme, size):
+    src, new = SYSTEM + theme, LOCAL + theme + ".new"
+    shutil.rmtree(new, ignore_errors=True)
+    os.makedirs(new + "/cursors")
+    for name in ("index.theme", "cursor.theme"):
+        if os.path.exists(src + "/" + name):
+            shutil.copy(src + "/" + name, new)
+    for name in os.listdir(src + "/cursors"):
+        a, b = src + "/cursors/" + name, new + "/cursors/" + name
+        if os.path.islink(a):
+            os.symlink(os.readlink(a), b)
+            continue
+        images = read(a)
+        write(b, [(size, shrink(i, size)) for i in images[SOURCE]] + [(LARGE, i) for i in images[LARGE]])
+    open(new + MARK, "w").close()
+
+
+def remove(theme):
+    if os.path.lexists(LOCAL + theme):
+        if not os.path.exists(LOCAL + theme + MARK):
+            sys.exit("cursor-size: %s was not made by this script, leaving it alone" % (LOCAL + theme))
+        shutil.rmtree(LOCAL + theme)
+
+
+arg = sys.argv[1] if len(sys.argv) == 2 else ""
+if arg != "reset" and not (arg.isdigit() and 12 <= int(arg) <= 24):
+    sys.exit("usage: cursor-size 12-24 | reset")
+for t in THEMES:
+    if not os.path.isdir(SYSTEM + t):
+        sys.exit("cursor-size: missing package: capitaine-cursors")
+    if arg != "reset":
+        build(t, int(arg))
+    remove(t)
+    if arg != "reset":
+        os.rename(LOCAL + t + ".new", LOCAL + t)
+menu = os.path.dirname(os.path.realpath(__file__)) + "/cursor-menu"
+now = subprocess.run([menu, "status"], stdout=subprocess.PIPE, text=True).stdout.strip()
+if now in THEMES:
+    subprocess.run([menu, now])

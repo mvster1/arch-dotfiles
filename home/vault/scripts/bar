@@ -21,7 +21,7 @@
 # Needs the packages: lemonbar (bitmap fonts only),
 # xorg-fonts-misc, xdotool, libpulse, pamixer, nvidia-utils
 
-height=26
+height=20
 # colours follow light/dark mode; theme-toggle restarts the bar when it changes
 # accent: current desktop, and the underline of desktops with windows
 if [ "$("$HOME/vault/scripts/theme-toggle" status 2>/dev/null)" = light ]; then
@@ -92,6 +92,7 @@ gpu() {
 	while :; do
 		line=$(nvidia-smi --query-gpu=utilization.gpu,temperature.gpu --format=csv,noheader,nounits 2>/dev/null)
 		use=${line%%,*} deg=${line##*, }
+		deg=${deg%%.*}   # the driver may add decimals
 		case "$use$deg" in
 			""|*[!0-9]*) echo G || return ;;   # driver not ready
 			*) show_temp "$deg" $hot_gpu; echo "GGPU $use%%$temp" || return ;;
@@ -170,10 +171,10 @@ render() {
 				case "$item" in
 				[Mm]*)   # a monitor, followed by its desktops; M is the one in use
 					[ $screen -eq 1 ] && left=$out
-					screen=$((screen + 1)) out=""
+					screen=$((screen + 1)) out="" mon=$name n=0
 					case "$item" in M*) mark=$accent ;; *) mark=$dim ;; esac
 					continue ;;
-				[OoUuFf]*) out="$out%{A:$name:}" ;;
+				[OoUuFf]*) n=$((n + 1)); out="$out%{A:$mon/$n:}" ;;
 				*) continue ;;
 				esac
 				case "$item" in
@@ -230,4 +231,5 @@ feed() {
 }
 
 feed | render | lemonbar -p -n bar -g "x$height" -u 3 -f "$font" -B "$bg" -F "$fg" |
-	while read -r name; do bspc desktop -f "$name"; done   # lemonbar prints the clicked desktop
+	# lemonbar prints the clicked desktop as monitor/position; both monitors use the same names
+	while read -r click; do bspc desktop -f "${click%/*}:^${click##*/}"; done

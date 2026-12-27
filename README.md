@@ -34,12 +34,12 @@ It has no Wi-Fi, Bluetooth, battery or touchpad, so the laptop's menus for those
 | Browser | Firefox ESR, from the AUR (`firefox-esr-bin`) |
 | Text files | mousepad |
 | Theme | adw-gtk3 and Faenza icons, light or dark, through xsettingsd |
-| Cursor | Capitaine, white in dark mode and dark in light mode |
+| Cursor | Capitaine at 20 px, white in dark mode and dark in light mode |
 | Fonts | Roboto for programs and web pages, JetBrains Mono for the terminal, rofi and code |
 | Clipboard | text and image history in rofi, kept in memory for the session |
 | Music | spotatui (Spotify Premium) |
 | File sharing | Nicotine+, qBittorrent |
-| Lock | slock, with `super + shift + x`, when the screen turns off or from the power menu |
+| Lock and screensaver | none; the screens stay on until turned off by hand |
 | Screen recording | SimpleScreenRecorder |
 
 ## Installing from zero
@@ -126,7 +126,10 @@ Log in as `f9c6d9` and type `x` to start the desktop. Then:
 - Claude Code: `curl -fsSL https://claude.ai/install.sh | bash`, then pick **Desktop** in `/theme` so it follows
   light/dark mode. `Enter` adds a line and `ctrl + Enter` sends
 - Firefox: add-ons, bookmarks and logins. For smaller toolbars, set `browser.compactmode.show` to `true` in
-  `about:config`, then Customize Toolbar > Density > Compact. Its font comes from `ui_font` in `theme-toggle`
+  `about:config`, then Customize Toolbar > Density > Compact. Its font comes from `ui_font` in `theme-toggle`.
+  To turn off its animations, open it once, close it and run
+  `cp -r ~/vault/dotfiles/firefox/* ~/.config/mozilla/firefox/*.default-esr/`
+- smaller cursors: `~/vault/scripts/cursor-size 20`, from inside the desktop
 - `spotatui`, to log in to Spotify
 - sound: pick the output with `wpctl status` and `wpctl set-default <number>`
 - **TV panel** (optional): clone its private repository to `~/vault/tv-control`, run
@@ -145,12 +148,11 @@ Passwords, keys and browser data are not in this repository.
 | `super + v` | clipboard history: `Enter` pastes, `alt + delete` removes |
 | `alt + '` | screenshot |
 | `alt + b` | hide or show the bar |
-| `super + shift + x` | lock the screen |
 | `alt + q` | close window |
 | `alt + tab` | last used window; hold `alt` and keep tapping `tab` for the others (`shift`: backwards) |
 | `alt + o` / `alt + shift + o` | go to the other monitor / send the window there |
 | `alt + j` / `alt + k` | previous / next desktop, crossing to the other monitor at the ends |
-| `super + 1` to `super + 0` | go to desktop 1 to 10 of the main monitor (or click it in the bar) |
+| `super + 1` to `super + 0` | go to desktop 1 to 10 of the monitor in use (or click one in either bar) |
 | `alt + shift + j` / `alt + shift + k` | move window to previous / next desktop, also across monitors |
 | `alt + t` / `alt + s` / `alt + f` | tiled / floating / fullscreen |
 | `alt + z` | one window at a time, on or off |
@@ -170,6 +172,7 @@ The rest is in [`sxhkdrc`](home/.config/sxhkd/sxhkdrc).
 | `services.txt` | services to enable |
 | `home/` | copied to the home folder |
 | `etc/` | copied to `/etc` |
+| `firefox/` | turns off Firefox's animations, copied by hand |
 | `usr/` | the helper that mounts USB drives, copied to `/usr/local/sbin` |
 
 ## Updating

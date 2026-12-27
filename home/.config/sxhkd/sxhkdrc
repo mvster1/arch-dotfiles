@@ -17,10 +17,6 @@ super + v
 alt + apostrophe
 	flameshot gui
 
-# lock the screen
-super + shift + @x
-	slock
-
 # make sxhkd reload its configuration files:
 control + alt + Escape
 	pkill -USR1 -x sxhkd
@@ -50,27 +46,27 @@ alt + b
 super + alt + k
 	bspc node -k
 
-# goto desktop 1-10
+# goto desktop 1-10 of the monitor in use
 super + 1
-	bspc desktop -f ^1
+	bspc desktop -f focused:^1
 super + 2
-	bspc desktop -f ^2
+	bspc desktop -f focused:^2
 super + 3
-	bspc desktop -f ^3
+	bspc desktop -f focused:^3
 super + 4
-	bspc desktop -f ^4
+	bspc desktop -f focused:^4
 super + 5
-	bspc desktop -f ^5
+	bspc desktop -f focused:^5
 super + 6
-	bspc desktop -f ^6
+	bspc desktop -f focused:^6
 super + 7
-	bspc desktop -f ^7
+	bspc desktop -f focused:^7
 super + 8 
-	bspc desktop -f ^8
+	bspc desktop -f focused:^8
 super + 9
-	bspc desktop -f ^9
+	bspc desktop -f focused:^9
 super + 0
-	bspc desktop -f ^10
+	bspc desktop -f focused:^10
 
 # go to next desktop, crossing to the other monitor at the ends
 alt + k

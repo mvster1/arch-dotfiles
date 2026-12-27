@@ -61,7 +61,6 @@ ripgrep
 rofi
 rtkit
 ruff
-slock
 sudo
 sxhkd
 ttf-jetbrains-mono
