@@ -1,0 +1,6 @@
+[Desktop Entry]
+# hides this entry from rofi
+Type=Application
+Name=Desktop Preferences
+Exec=pcmanfm --desktop-pref
+NoDisplay=true

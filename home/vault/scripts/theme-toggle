@@ -24,6 +24,8 @@ dark_icons="Faenza-Dark"
 light_cursor="capitaine-cursors"
 dark_cursor="capitaine-cursors-light"
 default_mode="dark"
+# font and size of GTK programs, Firefox's own menus and tabs included
+ui_font="Hack 8"
 
 config="${XDG_CONFIG_HOME:-$HOME/.config}"
 xs_conf="$config/xsettingsd/xsettingsd.conf"
@@ -82,7 +84,7 @@ command -v xsettingsd >/dev/null || fail "missing package: sudo pacman -S xsetti
 [ "$mode" = light ] && cursor=$light_cursor || cursor=$dark_cursor
 mkdir -p "$config/xsettingsd" "$config/alacritty" "$config/rofi" "$state_dir" || fail "cannot create config folders"
 
-printf 'Net/ThemeName "%s"\nNet/IconThemeName "%s"\n' "$theme" "$icons" > "$xs_conf" || fail "cannot write $xs_conf"
+printf 'Net/ThemeName "%s"\nNet/IconThemeName "%s"\nGtk/FontName "%s"\nXft/Antialias 1\nXft/Hinting 1\nXft/HintStyle "hintfull"\nXft/RGBA "rgb"\n' "$theme" "$icons" "$ui_font" > "$xs_conf" || fail "cannot write $xs_conf"
 
 if [ "$mode" = light ]; then
 	cat > "$alacritty_colors" <<'COLORS'
@@ -176,6 +178,10 @@ fi
 # If this display already has one, the new copy takes over and the old one exits.
 pkill -HUP -u "$(id -u)" -x xsettingsd
 setsid xsettingsd -c "$xs_conf" >/dev/null 2>&1 </dev/null &
+
+# Firefox also asks the desktop portal, which reads these
+gsettings set org.gnome.desktop.interface color-scheme "prefer-$mode" 2>/dev/null
+gsettings set org.gnome.desktop.interface font-name "$ui_font" 2>/dev/null
 
 # last, because cursor-menu waits on screen if it has an error to show
 [ "${1:-toggle}" = apply ] || "$HOME/vault/scripts/cursor-menu" "$cursor"

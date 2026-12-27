@@ -1,0 +1,6 @@
+[Desktop Entry]
+# hides this entry from rofi
+Type=Application
+Name=Qt Linguist
+Exec=linguist6 %F
+NoDisplay=true

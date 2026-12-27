@@ -1,0 +1,6 @@
+[Desktop Entry]
+# hides this entry from rofi
+Type=Application
+Name=Qt Widgets Designer
+Exec=designer6 %F
+NoDisplay=true

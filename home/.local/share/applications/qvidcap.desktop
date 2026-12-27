@@ -1,0 +1,6 @@
+[Desktop Entry]
+# hides this entry from rofi
+Type=Application
+Name=Qt V4L2 video capture utility
+Exec=qvidcap
+NoDisplay=true

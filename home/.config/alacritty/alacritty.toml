@@ -1,10 +1,16 @@
+# tells Claude Code that ctrl is held (ctrl + enter sends the message)
+[[keyboard.bindings]]
+key = "Return"
+mods = "Control"
+chars = "\u001B[13;5u"
+
 [[keyboard.bindings]]
 key = "Return"
 mods = "Shift"
 chars = "\u001B\r"
 
 [font]
-size=7.1
+size=10
 
 [general]
 import = ["~/.config/alacritty/theme.toml"]

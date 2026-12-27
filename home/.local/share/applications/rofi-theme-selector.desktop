@@ -1,0 +1,6 @@
+[Desktop Entry]
+# hides this entry from rofi
+Type=Application
+Name=Rofi Theme Selector
+Exec=rofi-theme-selector
+NoDisplay=true

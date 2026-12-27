@@ -13,12 +13,13 @@ Made for one machine; `install.sh` refuses to run on another motherboard.
 | GPU | NVIDIA GTX 1650 (TU117) | `nvidia-open`; usage and temperature on the bar |
 | Memory | 16 GB DDR4-3200 | up to 8 GB of compressed swap in RAM (zram) |
 | Disk | Kingston A400 240 GB, SATA | weekly TRIM; temperature on the bar (`drivetemp`) |
-| Main monitor | Samsung LS27DG30X, DisplayPort | 1920x1080 at 180 Hz, on the left, desktops 1 to 7 |
-| Second monitor | LG 20EN33, HDMI | 1600x900 at 60 Hz, on the right, desktops 8 to 10 |
+| Main monitor | Samsung LS27DG30X, DisplayPort | 1920x1080 at 180 Hz, on the left, desktops 1 to 10 |
+| Second monitor | LG 20EN33, HDMI | 1600x900 at 60 Hz, on the right, its own desktops 1 to 10 |
 | Network | Realtek Gigabit, cable only | systemd-networkd, Cloudflare DNS |
-| Sound | Realtek ALC897, and HDMI/DisplayPort | PipeWire |
+| Sound | Realtek ALC897, and HDMI/DisplayPort | PipeWire, 44.1 and 48 kHz without conversion |
 | Keyboard | ABNT2 | `br-abnt2` |
-| Others | Logitech Lightspeed mouse, USB webcam | work without setup |
+| Mouse | Logitech G305 | natural scrolling, no acceleration |
+| Others | USB webcam | works without setup |
 
 It has no Wi-Fi, Bluetooth, battery or touchpad, so the laptop's menus for those are gone.
 
@@ -30,6 +31,7 @@ It has no Wi-Fi, Bluetooth, battery or touchpad, so the laptop's menus for those
 | Terminal and shell | alacritty, zsh with oh-my-zsh |
 | Editor | neovim with vim-plug; ruff and ty for Python |
 | Files and images | pcmanfm (right-click to compress or extract, with xarchiver), feh |
+| Browser | Firefox ESR, from the AUR (`firefox-esr-bin`) |
 | Text files | mousepad |
 | Theme | adw-gtk3 and Faenza icons, light or dark, through xsettingsd |
 | Cursor | Capitaine, white in dark mode and dark in light mode |
@@ -121,9 +123,10 @@ Log in as `f9c6d9` and type `x` to start the desktop. Then:
   git config user.email 146800336+mvster1@users.noreply.github.com
   ```
 - if Windows was missing from the boot menu: `sudo sh ~/vault/dotfiles/install.sh`
-- Claude Code: `curl -fsSL https://claude.ai/install.sh | bash`
+- Claude Code: `curl -fsSL https://claude.ai/install.sh | bash`, then pick **Desktop** in `/theme` so it follows
+  light/dark mode. `Enter` adds a line and `ctrl + Enter` sends
 - Firefox: add-ons, bookmarks and logins. For its settings, open it once, close it and run
-  `cp ~/vault/dotfiles/firefox/user.js ~/.config/mozilla/firefox/*.default-release/`
+  `cp ~/vault/dotfiles/firefox/user.js ~/.config/mozilla/firefox/*.default-esr/`
 - `spotatui`, to log in to Spotify
 - SF Pro Text: put the font files in `~/.local/share/fonts/sf-pro` and run `fc-cache`. Apple's license does not
   allow sharing them here; without them Hack is used
@@ -149,7 +152,7 @@ Passwords, keys and browser data are not in this repository.
 | `alt + tab` | last used window; hold `alt` and keep tapping `tab` for the others (`shift`: backwards) |
 | `alt + o` / `alt + shift + o` | go to the other monitor / send the window there |
 | `alt + j` / `alt + k` | previous / next desktop on this monitor |
-| `super + 1` to `super + 0` | go to desktop 1 to 10 (or click it in the bar) |
+| `super + 1` to `super + 0` | go to desktop 1 to 10 of the main monitor (or click it in the bar) |
 | `alt + shift + j` / `alt + shift + k` | move window to previous / next desktop |
 | `alt + t` / `alt + s` / `alt + f` | tiled / floating / fullscreen |
 | `alt + z` | one window at a time, on or off |

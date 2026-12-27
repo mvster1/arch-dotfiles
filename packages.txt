@@ -17,7 +17,6 @@ exfatprogs
 fastfetch
 feh
 ffmpeg
-firefox
 flameshot
 fontconfig
 git

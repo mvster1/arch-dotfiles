@@ -1,4 +1,5 @@
 faenza-icon-theme
+firefox-esr-bin
 lemonbar
 simplescreenrecorder
 spotatui-bin

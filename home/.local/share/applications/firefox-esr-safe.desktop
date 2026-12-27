@@ -1,0 +1,6 @@
+[Desktop Entry]
+# hides this entry from rofi
+Type=Application
+Name=Firefox ESR - Safe Mode
+Exec=firefox-esr -safe-mode %u
+NoDisplay=true

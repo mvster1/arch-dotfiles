@@ -35,7 +35,7 @@ done
 # mousepad lists the documents that were open; keep their paths out of here
 sed -i "s/^session=.*/session=['1;;+']/" home/.config/glib-2.0/settings/keyfile
 cp -p "$HOME"/vault/scripts/* home/vault/scripts/
-for f in "$HOME"/.config/mozilla/firefox/*.default-release/user.js; do
+for f in "$HOME"/.config/mozilla/firefox/*.default-esr/user.js; do
 	[ ! -e "$f" ] || cp "$f" firefox/user.js
 done
 

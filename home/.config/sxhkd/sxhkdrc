@@ -92,11 +92,11 @@ alt + z
 
 # move window to next desktop
 alt + shift + k
-	bspc node -d next.local
+	bspc node -d next
 
 # move window to previous desktop
 alt + shift + j
-	bspc node -d prev.local
+	bspc node -d prev
 
 # set the window state
 alt + {t,shift + t,s,f}

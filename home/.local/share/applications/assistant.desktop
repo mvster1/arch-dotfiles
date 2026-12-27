@@ -1,0 +1,6 @@
+[Desktop Entry]
+# hides this entry from rofi
+Type=Application
+Name=Qt Assistant
+Exec=assistant6
+NoDisplay=true
