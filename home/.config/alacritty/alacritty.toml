@@ -10,7 +10,8 @@ mods = "Shift"
 chars = "\u001B\r"
 
 [font]
-size=9
+size=10
+normal = {family = "JetBrains Mono"}
 
 [general]
 import = ["~/.config/alacritty/theme.toml"]

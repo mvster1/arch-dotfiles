@@ -64,10 +64,10 @@ ruff
 slock
 sudo
 sxhkd
-ttf-dejavu
-ttf-hack
+ttf-jetbrains-mono
 ttf-nerd-fonts-symbols
 ttf-nerd-fonts-symbols-mono
+ttf-roboto
 ty
 unzip
 vulkan-icd-loader

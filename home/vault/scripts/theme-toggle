@@ -25,7 +25,7 @@ light_cursor="capitaine-cursors"
 dark_cursor="capitaine-cursors-light"
 default_mode="dark"
 # font and size of GTK programs, Firefox's own menus and tabs included
-ui_font="Hack 9"
+ui_font="Roboto 9"
 
 config="${XDG_CONFIG_HOME:-$HOME/.config}"
 xs_conf="$config/xsettingsd/xsettingsd.conf"
@@ -91,11 +91,11 @@ if [ "$mode" = light ]; then
 # written by theme-toggle, do not edit
 [colors.primary]
 background = "#fafafa"
-foreground = "#2e3436"
+foreground = "#000000"
 
 [colors.cursor]
 text = "#fafafa"
-cursor = "#2e3436"
+cursor = "#000000"
 
 [colors.normal]
 black = "#2e3436"

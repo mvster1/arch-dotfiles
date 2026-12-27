@@ -18,7 +18,7 @@
 # Do not start it from bspwmrc on "bspc wm -r": replacing the bar while bspwm
 # restarts can kill bspwm. After editing, restart it by hand with:
 #   setsid ~/vault/scripts/bar >/dev/null 2>&1 &
-# Needs the packages: lemonbar (bitmap fonts only, so Hack does not work here),
+# Needs the packages: lemonbar (bitmap fonts only),
 # xorg-fonts-misc, xdotool, libpulse, pamixer, nvidia-utils
 
 height=26

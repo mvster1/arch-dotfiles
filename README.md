@@ -35,7 +35,7 @@ It has no Wi-Fi, Bluetooth, battery or touchpad, so the laptop's menus for those
 | Text files | mousepad |
 | Theme | adw-gtk3 and Faenza icons, light or dark, through xsettingsd |
 | Cursor | Capitaine, white in dark mode and dark in light mode |
-| Fonts | Hack almost everywhere, SF Pro Text for serif text (installed by hand) |
+| Fonts | Roboto for programs and web pages, JetBrains Mono for the terminal, rofi and code |
 | Clipboard | text and image history in rofi, kept in memory for the session |
 | Music | spotatui (Spotify Premium) |
 | File sharing | Nicotine+, qBittorrent |
@@ -125,11 +125,9 @@ Log in as `f9c6d9` and type `x` to start the desktop. Then:
 - if Windows was missing from the boot menu: `sudo sh ~/vault/dotfiles/install.sh`
 - Claude Code: `curl -fsSL https://claude.ai/install.sh | bash`, then pick **Desktop** in `/theme` so it follows
   light/dark mode. `Enter` adds a line and `ctrl + Enter` sends
-- Firefox: add-ons, bookmarks and logins. For its settings, open it once, close it and run
-  `cp ~/vault/dotfiles/firefox/user.js ~/.config/mozilla/firefox/*.default-esr/`
+- Firefox: add-ons, bookmarks and logins. For smaller toolbars, set `browser.compactmode.show` to `true` in
+  `about:config`, then Customize Toolbar > Density > Compact. Its font comes from `ui_font` in `theme-toggle`
 - `spotatui`, to log in to Spotify
-- SF Pro Text: put the font files in `~/.local/share/fonts/sf-pro` and run `fc-cache`. Apple's license does not
-  allow sharing them here; without them Hack is used
 - sound: pick the output with `wpctl status` and `wpctl set-default <number>`
 - **TV panel** (optional): clone its private repository to `~/vault/tv-control`, run
   `ln -s ~/vault/tv-control/tv ~/.local/bin/tv` and restore `~/.ssh/tv` and `~/.ssh/config`.
@@ -172,7 +170,6 @@ The rest is in [`sxhkdrc`](home/.config/sxhkd/sxhkdrc).
 | `services.txt` | services to enable |
 | `home/` | copied to the home folder |
 | `etc/` | copied to `/etc` |
-| `firefox/` | Firefox settings, copied by hand |
 | `usr/` | the helper that mounts USB drives, copied to `/usr/local/sbin` |
 
 ## Updating
