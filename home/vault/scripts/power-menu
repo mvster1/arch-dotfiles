@@ -1,0 +1,14 @@
+#!/bin/sh
+# power-menu: rofi menu to lock, suspend, log out, restart or shut down.
+# systemd allows these without a password for whoever is logged in at the computer.
+
+pick=$(printf '%s\n' Lock Suspend "Log out" Restart "Shut down" |
+	rofi -dmenu -i -no-custom -p "power") || exit 0
+
+case "$pick" in
+	Lock) exec slock ;;
+	Suspend) exec slock systemctl suspend ;;   # suspends once the screen is locked
+	"Log out") bspc quit ;;
+	Restart) out=$(systemctl reboot 2>&1) || rofi -e "power-menu: $out" ;;
+	"Shut down") out=$(systemctl poweroff 2>&1) || rofi -e "power-menu: $out" ;;
+esac

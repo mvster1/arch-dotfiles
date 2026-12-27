@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Power menu
+Comment=Lock, suspend, restart or shut down
+Exec=/home/f9c6d9/vault/scripts/power-menu
+Icon=system-shutdown
+Terminal=false
+Categories=Settings;
+Keywords=power;lock;suspend;logout;restart;reboot;shutdown;

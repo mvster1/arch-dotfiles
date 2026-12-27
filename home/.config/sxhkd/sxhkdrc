@@ -1,0 +1,130 @@
+#!/bin/sh
+
+control + alt + t
+	alacritty
+
+# program launcher
+alt + e
+	rofi -show drun
+
+super + e
+	pcmanfm
+
+# clipboard history
+super + v
+	~/vault/scripts/clipboard
+
+alt + apostrophe
+	flameshot gui
+
+# make sxhkd reload its configuration files:
+control + alt + Escape
+	pkill -USR1 -x sxhkd
+
+# quit/restart bspwm
+control + alt + {q,r}
+	bspc {quit,wm -r}
+
+# close window/node
+alt + q
+	bspc node -c
+
+# swap nodes
+alt + u
+	bspc node -s next.local.!hidden.window
+
+# move node to the left/bottom/top/right of its neighbor
+control + alt + {h,j,k,l}
+	id=$(bspc query -N -n); b=$(bspc query -N -n @brother) && bspc node $b -p {west,south,north,east} && bspc node $id -n $b
+
+# kill app & window
+super + alt + k
+	bspc node -k
+
+# goto desktop 1-10
+super + 1
+	bspc desktop -f ^1
+super + 2
+	bspc desktop -f ^2
+super + 3
+	bspc desktop -f ^3
+super + 4
+	bspc desktop -f ^4
+super + 5
+	bspc desktop -f ^5
+super + 6
+	bspc desktop -f ^6
+super + 7
+	bspc desktop -f ^7
+super + 8 
+	bspc desktop -f ^8
+super + 9
+	bspc desktop -f ^9
+super + 0
+	bspc desktop -f ^10
+
+# go to next desktop on this monitor
+alt + k
+	bspc desktop -f next.local
+
+# go to previous desktop on this monitor
+alt + j
+	bspc desktop -f prev.local
+
+# go to the other monitor, or send the window there
+alt + o
+	bspc monitor -f next
+alt + shift + o
+	bspc node -m next --follow
+
+# alternate between the tiled and monocle layout 
+alt + z
+	bspc desktop -l next
+
+# move window to next desktop
+alt + shift + k
+	bspc node -d next.local
+
+# move window to previous desktop
+alt + shift + j
+	bspc node -d prev.local
+
+# set the window state
+alt + {t,shift + t,s,f}
+	bspc node -t {tiled,pseudo_tiled,floating,fullscreen}
+
+# switch windows, most recent first; hold alt to go through all (shift: backwards)
+alt + Tab
+	~/vault/scripts/alt-tab
+alt + shift + Tab
+	~/vault/scripts/alt-tab back
+
+# move a floating window
+super + {h,j,k,l}
+	bspc node -v {-20 0,0 20,0 -20,20 0}
+
+# expand/contract a window 
+super + shift + {h,j,k,l}
+  bspc node -z {left -20 0 || bspc node -z right -20 0, \
+                bottom 0 20 || bspc node -z top 0 20,\
+                top 0 -20 || bspc node -z bottom 0 -20,\
+                right 20 0 || bspc node -z left 20 0}
+
+XF86AudioRaiseVolume
+	pamixer -i 5
+XF86AudioLowerVolume
+	pamixer -d 5
+XF86AudioMute
+	pamixer -t
+XF86AudioMicMute
+	pamixer --default-source -t
+    
+alt + @F3
+	pamixer -i 5
+alt + @F2
+	pamixer -d 5
+alt + @F1
+	pamixer -t
+alt + @F4
+	pamixer --default-source -t
+ 

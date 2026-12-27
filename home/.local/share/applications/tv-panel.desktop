@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=TV panel
+Comment=Control the LG TV
+Exec=/home/f9c6d9/.local/bin/tv ui
+# hidden until the TV panel is installed
+TryExec=/home/f9c6d9/.local/bin/tv
+Icon=video-display
+Terminal=false
+Categories=Settings;
+Keywords=tv;lg;webos;remote;volume;

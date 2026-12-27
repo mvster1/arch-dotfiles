@@ -1,0 +1,29 @@
+#!/bin/sh
+# monitors: set up both screens and print their names, main one first.
+# Run by .xinitrc; run it by hand after plugging a monitor back in.
+#
+#   left, main:  Samsung LS27DG30X  DisplayPort  1920x1080 at 180 Hz
+#   right:       LG 20EN33          HDMI         1600x900 at 60 Hz
+#
+# The number in a name (DP-0, DP-2) depends on the port, so only its type is checked.
+# Needs the package: xorg-xrandr
+
+find_output() { xrandr --query | awk -v t="^$1" '$2 == "connected" && $1 ~ t { print $1; exit }'; }
+main=$(find_output DP) side=$(find_output HDMI)
+
+if [ -n "$main" ]; then
+	xrandr --output "$main" --primary --mode 1920x1080 --rate 180 --pos 0x0 ||
+		xrandr --output "$main" --primary --auto --pos 0x0
+fi
+if [ -n "$side" ]; then
+	if [ -n "$main" ]; then
+		xrandr --output "$side" --mode 1600x900 --rate 60 --right-of "$main" ||
+			xrandr --output "$side" --auto --right-of "$main"
+	else
+		xrandr --output "$side" --primary --auto
+	fi
+fi
+# NVIDIA works out the DPI from the screen size, which makes text smaller
+xrandr --dpi 96
+# shellcheck disable=SC2086
+echo $main $side

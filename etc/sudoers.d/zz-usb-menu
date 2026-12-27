@@ -1,0 +1,2 @@
+# usb-menu: mount and eject USB drives without a password
+f9c6d9 ALL=(root) NOPASSWD: /usr/local/sbin/usb-mount

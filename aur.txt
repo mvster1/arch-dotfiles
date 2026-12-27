@@ -1,0 +1,3 @@
+faenza-icon-theme
+lemonbar
+spotatui-bin
