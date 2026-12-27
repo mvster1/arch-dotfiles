@@ -1,3 +1,4 @@
 faenza-icon-theme
 lemonbar
+simplescreenrecorder
 spotatui-bin

@@ -8,6 +8,7 @@ base
 base-devel
 bspwm
 capitaine-cursors
+cmake
 curl
 dosfstools
 e2fsprogs
@@ -22,9 +23,9 @@ fontconfig
 git
 github-cli
 glow
+glu
 grub
 htop
-inter-font
 libarchive
 libpulse
 libva-nvidia-driver
@@ -56,6 +57,7 @@ polkit
 python
 python-requests
 qbittorrent
+qt6-tools
 ripgrep
 rofi
 rtkit

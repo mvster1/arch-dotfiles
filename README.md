@@ -33,11 +33,12 @@ It has no Wi-Fi, Bluetooth, battery or touchpad, so the laptop's menus for those
 | Text files | mousepad |
 | Theme | adw-gtk3 and Faenza icons, light or dark, through xsettingsd |
 | Cursor | Capitaine, white in dark mode and dark in light mode |
-| Fonts | Inter for programs and web pages, Hack for the terminal, rofi and code |
+| Fonts | Hack almost everywhere, SF Pro Text for serif text (installed by hand) |
 | Clipboard | text and image history in rofi, kept in memory for the session |
 | Music | spotatui (Spotify Premium) |
 | File sharing | Nicotine+, qBittorrent |
-| Lock | slock, when the screen turns off or from the power menu |
+| Lock | slock, with `super + shift + x`, when the screen turns off or from the power menu |
+| Screen recording | SimpleScreenRecorder |
 
 ## Installing from zero
 
@@ -124,6 +125,8 @@ Log in as `f9c6d9` and type `x` to start the desktop. Then:
 - Firefox: add-ons, bookmarks and logins. For its settings, open it once, close it and run
   `cp ~/vault/dotfiles/firefox/user.js ~/.config/mozilla/firefox/*.default-release/`
 - `spotatui`, to log in to Spotify
+- SF Pro Text: put the font files in `~/.local/share/fonts/sf-pro` and run `fc-cache`. Apple's license does not
+  allow sharing them here; without them Hack is used
 - sound: pick the output with `wpctl status` and `wpctl set-default <number>`
 - **TV panel** (optional): clone its private repository to `~/vault/tv-control`, run
   `ln -s ~/vault/tv-control/tv ~/.local/bin/tv` and restore `~/.ssh/tv` and `~/.ssh/config`.
@@ -140,6 +143,8 @@ Passwords, keys and browser data are not in this repository.
 | `super + e` | file manager |
 | `super + v` | clipboard history: `Enter` pastes, `alt + delete` removes |
 | `alt + '` | screenshot |
+| `alt + b` | hide or show the bar |
+| `super + shift + x` | lock the screen |
 | `alt + q` | close window |
 | `alt + tab` | last used window; hold `alt` and keep tapping `tab` for the others (`shift`: backwards) |
 | `alt + o` / `alt + shift + o` | go to the other monitor / send the window there |
