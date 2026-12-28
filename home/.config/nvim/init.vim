@@ -18,3 +18,19 @@ vim.api.nvim_create_autocmd('BufWritePre', {
   callback = function() vim.lsp.buf.format({ name = 'ruff' }) end,
 })
 LUA
+
+" light mode: use the terminal's background (#fafafa), not nvim's gray one.
+" Changing 'background' reloads the colours, but keeps a Normal group changed
+" here, so dark mode has to put nvim's own colours back.
+function! s:TerminalBackground() abort
+  if &background ==# 'light'
+    highlight Normal guifg=NvimDarkGrey2 guibg=NONE ctermbg=NONE
+  else
+    highlight Normal guifg=NvimLightGrey2 guibg=NvimDarkGrey2
+  endif
+endfunction
+augroup terminal_background
+  autocmd!
+  autocmd ColorScheme,VimEnter * call s:TerminalBackground()
+  autocmd OptionSet background call s:TerminalBackground()
+augroup END

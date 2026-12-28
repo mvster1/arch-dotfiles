@@ -6,10 +6,13 @@
 #   theme-toggle dark     force dark
 #   theme-toggle apply    re-apply the saved mode (run at login by bspwmrc)
 #   theme-toggle status   print the current mode
+#   theme-toggle borders  re-apply only the window border colours (run by bspwmrc)
 #
 # xsettingsd tells running GTK apps (Firefox, pcmanfm) about the new theme.
 # Alacritty reloads by itself when its colour file changes.
 # rofi reads its colours each time it opens.
+# bspwm takes the new border colours at once.
+# Running nvim instances are told through their sockets; new ones ask the terminal.
 # The bar reads its colours when it starts, so it is restarted.
 # Claude Code (theme "custom:desktop") reloads ~/.claude/themes/desktop.json.
 # The cursor is switched by cursor-menu; one picked there by hand stays until the
@@ -52,6 +55,14 @@ current() {
 	esac
 }
 
+# window borders: only the focused window shows one. The unfocused colour is the
+# wallpaper's solid black, so it cannot be seen (bspwm has a single border width)
+set_borders() {
+	[ "$1" = light ] && focused="#62A0EA" || focused="#E0E0E0"
+	bspc config focused_border_color "$focused" 2>/dev/null
+	bspc config normal_border_color "#000000" 2>/dev/null
+}
+
 # rofi shows this name, so it always says what picking it will do
 write_entry() {
 	[ "$1" = light ] && other=dark || other=light
@@ -74,7 +85,8 @@ case "${1:-toggle}" in
 	light|dark) mode=$1 ;;
 	apply) mode=$(current) ;;
 	status) current; exit 0 ;;
-	*) fail "unknown option '$1' (use: light, dark, apply, status)" ;;
+	borders) set_borders "$(current)"; exit 0 ;;
+	*) fail "unknown option '$1' (use: light, dark, apply, status, borders)" ;;
 esac
 
 command -v xsettingsd >/dev/null || fail "missing package: sudo pacman -S xsettingsd adw-gtk-theme"
@@ -121,7 +133,7 @@ else
 	echo "# written by theme-toggle, do not edit (dark = alacritty defaults)" > "$alacritty_colors"
 fi
 
-# rofi: android_notification is dark by itself, so only light mode needs colours.
+# rofi: both modes replace the colours of android_notification.
 # config.rasi loads this file after the theme.
 if [ "$mode" = light ]; then
 	cat > "$rofi_colors" <<'COLORS'
@@ -150,9 +162,42 @@ if [ "$mode" = light ]; then
     selected-urgent-background:  #dcdcdc;
     selected-urgent-foreground:  #c01c28;
 }
+window {
+    border:       0;
+}
 COLORS
 else
-	echo "/* written by theme-toggle, do not edit (dark = the theme's own colours) */" > "$rofi_colors"
+	# the bar's dark colours, and no window border
+	cat > "$rofi_colors" <<'COLORS'
+/* written by theme-toggle, do not edit */
+* {
+    background:                  #1d1f21;
+    foreground:                  #e0e0e0;
+    lightbg:                     #282a2e;
+    lightfg:                     #6e6b6b;
+    bordercolor:                 #e0e0e0;
+    separatorcolor:              #44474a;
+    red:                         #e05555;
+    blue:                        #62a0ea;
+    normal-background:           #1d1f21;
+    alternate-normal-background: #1d1f21;
+    selected-normal-background:  #373b41;
+    selected-normal-foreground:  #ffffff;
+    active-background:           #1d1f21;
+    active-foreground:           #80cbc4;
+    alternate-active-background: #1d1f21;
+    selected-active-background:  #373b41;
+    selected-active-foreground:  #80cbc4;
+    urgent-background:           #1d1f21;
+    urgent-foreground:           #e05555;
+    alternate-urgent-background: #1d1f21;
+    selected-urgent-background:  #373b41;
+    selected-urgent-foreground:  #e05555;
+}
+window {
+    border:       0;
+}
+COLORS
 fi
 
 # glow (Markdown reader) reads its style each time it runs
@@ -168,6 +213,15 @@ mkdir -p "$HOME/.claude/themes" &&
 
 echo "$mode" > "$state" || fail "cannot save the current mode"
 write_entry "$mode" || fail "cannot update the rofi entry"
+
+set_borders "$mode"
+
+# nvim only asks the terminal for its background when it starts
+find "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}" -maxdepth 1 -type s -name 'nvim.*' 2>/dev/null |
+	while read -r sock; do
+		# in the background, so a busy or stuck nvim does not delay the switch
+		timeout 2 nvim --server "$sock" --remote-expr "execute('set background=$mode')" </dev/null >/dev/null 2>&1 &
+	done
 
 # not on "apply": bspwmrc starts the bar itself at login
 if [ "${1:-toggle}" != apply ] && pgrep -u "$(id -u)" -x lemonbar >/dev/null; then

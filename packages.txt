@@ -25,6 +25,7 @@ glow
 glu
 grub
 htop
+imagemagick
 libarchive
 libpulse
 libva-nvidia-driver
@@ -64,6 +65,7 @@ rtkit
 ruff
 sudo
 sxhkd
+ttf-ibm-plex
 ty
 unzip
 vulkan-icd-loader
