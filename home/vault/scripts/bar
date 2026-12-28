@@ -3,7 +3,7 @@
 #
 #   main monitor
 #     left:  its desktops  (highlighted = current, underlined = has windows, dim = empty);
-#            click one to go to it
+#            click one to go to it (bar-cursor shows the pointer cursor over them)
 #     right: groups divided by a dim line:
 #              CPU usage and temperature, memory in use
 #              GPU usage and temperature
@@ -225,6 +225,7 @@ feed() {
 	volume & listeners="$listeners $!"
 	stats & listeners="$listeners $!"
 	fullscreen & listeners="$listeners $!"
+	"$HOME/vault/scripts/bar-cursor" "$height" "$font" 2>/dev/null & listeners="$listeners $!"
 	trap "" PIPE
 	status 2>/dev/null
 	for p in $listeners; do pkill -P "$p"; kill "$p" 2>/dev/null; done

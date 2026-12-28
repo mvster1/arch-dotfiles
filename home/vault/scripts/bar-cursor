@@ -1,0 +1,89 @@
+#!/usr/bin/python3
+# bar-cursor: show the pointer (hand) cursor over the desktop numbers of the bar.
+#
+#   bar-cursor HEIGHT FONT    started and stopped by the bar script
+#
+# lemonbar cannot change the cursor, so this puts an invisible window with that cursor
+# on top of the numbers. Clicks go through it to lemonbar.
+# Needs the package: xdotool
+
+import ctypes
+import subprocess
+import sys
+import time
+
+INPUT_ONLY, STRUCTURE_NOTIFY, DESTROY_NOTIFY = 2, 1 << 17, 17
+
+
+if len(sys.argv) != 3:
+    sys.exit("usage: bar-cursor HEIGHT FONT")
+height, font_name = int(sys.argv[1]), sys.argv[2].encode()
+
+
+def lines(*cmd):
+    return subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True).stdout.split()
+
+
+def left_edge(win):
+    out = lines("xdotool", "getwindowgeometry", "--shell", win)
+    return next((int(v[2:]) for v in out if v.startswith("X=")), 0)
+
+
+ptr, num, xid = ctypes.c_void_p, ctypes.c_int, ctypes.c_ulong
+x, cur = ctypes.CDLL("libX11.so.6"), ctypes.CDLL("libXcursor.so.1")
+x.XOpenDisplay.restype = ptr
+x.XCreateWindow.argtypes = [ptr, xid, num, num, num, num, num, num, num, ptr, xid, ptr]
+x.XCreateWindow.restype = xid
+x.XDefineCursor.argtypes = [ptr, xid, xid]
+x.XMapWindow.argtypes = [ptr, xid]
+x.XSelectInput.argtypes = [ptr, xid, ctypes.c_long]
+x.XSync.argtypes = [ptr, num]
+x.XNextEvent.argtypes = [ptr, ptr]
+x.XLoadQueryFont.argtypes, x.XLoadQueryFont.restype = [ptr, ctypes.c_char_p], ptr
+x.XTextWidth.argtypes = [ptr, ctypes.c_char_p, num]
+cur.XcursorLibraryLoadCursor.argtypes, cur.XcursorLibraryLoadCursor.restype = [ptr, ctypes.c_char_p], xid
+
+d = x.XOpenDisplay(None)
+if not d:
+    raise SystemExit("bar-cursor: cannot open the display")
+# a bar may close while it is being set up; the default handler would end the script
+errors = []
+handler = ctypes.CFUNCTYPE(num, ptr, ptr)(lambda d, e: errors.append(1) or 0)
+x.XSetErrorHandler(handler)
+# cursor-menu replaces it by name when the theme changes
+hand = cur.XcursorLibraryLoadCursor(d, b"pointer") or cur.XcursorLibraryLoadCursor(d, b"hand2")
+if not hand:
+    raise SystemExit("bar-cursor: the cursor theme has no pointer")
+
+# lemonbar uses "fixed" when it cannot load the font it was given
+font = x.XLoadQueryFont(d, font_name) or x.XLoadQueryFont(d, b"fixed")
+if not font:
+    raise SystemExit("bar-cursor: no font to measure")
+
+event = ctypes.create_string_buffer(192)
+while True:
+    # one bar per monitor, main monitor first (at the left edge)
+    monitors = lines("bspc", "query", "-M")
+    bars = sorted(lines("xdotool", "search", "--name", "^bar$"), key=left_edge)
+    if not monitors or len(bars) < len(monitors):
+        time.sleep(0.5)
+        continue
+    x.XSync(d, 1)   # 1 = forget events of earlier bars
+    errors.clear()
+    for bar, monitor in zip(bars, monitors):
+        names = lines("bspc", "query", "-D", "-m", monitor, "--names")
+        text = "".join(" %s " % n for n in names).encode()   # as the bar draws them
+        width = x.XTextWidth(font, text, len(text))
+        if not width:
+            continue
+        x.XSelectInput(d, int(bar), STRUCTURE_NOTIFY)
+        win = x.XCreateWindow(d, int(bar), 0, 0, width, height, 0, 0, INPUT_ONLY, None, 0, None)
+        x.XDefineCursor(d, win, hand)
+        x.XMapWindow(d, win)
+    x.XSync(d, 0)
+    # wait until a bar closes, then look for the new one
+    while not errors:
+        x.XNextEvent(d, event)
+        if num.from_buffer(event).value == DESTROY_NOTIFY:
+            break
+    time.sleep(0.5)

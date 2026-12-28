@@ -33,9 +33,9 @@ It has no Wi-Fi, Bluetooth, battery or touchpad, so the laptop's menus for those
 | Files and images | pcmanfm (right-click to compress or extract, with xarchiver), feh |
 | Browser | Firefox ESR, from the AUR (`firefox-esr-bin`) |
 | Text files | mousepad |
-| Theme | adw-gtk3 and Faenza icons, light or dark, through xsettingsd |
+| Theme | adw-gtk3 and Faenza icons (light toolbar icons in dark mode), light or dark, through xsettingsd |
 | Cursor | Capitaine at 20 px, white in dark mode and dark in light mode |
-| Fonts | Roboto for programs and web pages, JetBrains Mono for the terminal, rofi and code |
+| Fonts | Noto Sans for programs and web pages, Noto Sans Mono for the terminal, rofi and code; the bar uses misc-fixed |
 | Clipboard | text and image history in rofi, kept in memory for the session |
 | Music | spotatui (Spotify Premium) |
 | File sharing | Nicotine+, qBittorrent |

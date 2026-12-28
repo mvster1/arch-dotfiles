@@ -19,13 +19,13 @@
 light_theme="adw-gtk3"
 dark_theme="adw-gtk3-dark"
 light_icons="Faenza"
-dark_icons="Faenza-Dark"
+dark_icons="Faenza-Dark-Folders"   # in ~/.local/share/icons
 # the cursor contrasts with the theme: dark on light, white on dark
 light_cursor="capitaine-cursors"
 dark_cursor="capitaine-cursors-light"
 default_mode="dark"
 # font and size of GTK programs, Firefox's own menus and tabs included
-ui_font="Roboto 9"
+ui_font="Noto Sans 9"
 
 config="${XDG_CONFIG_HOME:-$HOME/.config}"
 xs_conf="$config/xsettingsd/xsettingsd.conf"
@@ -84,7 +84,7 @@ command -v xsettingsd >/dev/null || fail "missing package: sudo pacman -S xsetti
 [ "$mode" = light ] && cursor=$light_cursor || cursor=$dark_cursor
 mkdir -p "$config/xsettingsd" "$config/alacritty" "$config/rofi" "$state_dir" || fail "cannot create config folders"
 
-printf 'Net/ThemeName "%s"\nNet/IconThemeName "%s"\nGtk/FontName "%s"\nXft/Antialias 1\nXft/Hinting 1\nXft/HintStyle "hintfull"\nXft/RGBA "rgb"\n' "$theme" "$icons" "$ui_font" > "$xs_conf" || fail "cannot write $xs_conf"
+printf 'Net/ThemeName "%s"\nNet/IconThemeName "%s"\nGtk/FontName "%s"\nXft/Antialias 1\nXft/Hinting 1\nXft/HintStyle "hintslight"\nXft/RGBA "rgb"\n' "$theme" "$icons" "$ui_font" > "$xs_conf" || fail "cannot write $xs_conf"
 
 if [ "$mode" = light ]; then
 	cat > "$alacritty_colors" <<'COLORS'

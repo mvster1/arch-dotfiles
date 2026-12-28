@@ -7,7 +7,7 @@
 
 @theme "/usr/share/rofi/themes/android_notification.rasi"
 
-* { font: "JetBrains Mono 9"; }
+* { font: "Noto Sans Mono 9"; }
 
 /* light or dark, written by theme-toggle */
 @import "colors.rasi"
