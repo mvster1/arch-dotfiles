@@ -5,11 +5,10 @@
 #     left:  its desktops  (highlighted = current, underlined = has windows, dim = empty);
 #            click one to go to it (bar-cursor shows the pointer cursor over them)
 #     right: groups divided by a dim line:
-#              CPU usage and temperature, memory, SSD temperature, disk space
-#              GPU usage, temperature and memory
-#              wired connection
+#              CPU and GPU usage and temperature, memory and video memory,
+#              SSD temperature, disk space in use
+#              pending updates (checked at boot and after pacman changes)
 #              volume and microphone
-#              mouse battery
 #              date and time
 #   other monitor: its desktops, date and time
 #
@@ -108,7 +107,7 @@ read_temp() {
 	show_temp $(( (milli + 500) / 1000 )) "$2"
 }
 
-# prints "G<gpu usage, temperature and memory>" every 5 seconds
+# prints "G<gpu usage and temperature>" and "V<video memory>" every 5 seconds
 gpu() {
 	command -v nvidia-smi >/dev/null || return
 	while :; do
@@ -119,8 +118,8 @@ END
 		deg=${deg%%.*}   # the driver may add decimals
 		case "$use$deg" in
 			""|*[!0-9]*) echo G || return ;;   # driver not ready
-			*) show_temp "$deg" $hot_gpu; vram=$(awk -v u="$used" -v t="$total" 'BEGIN {if (t > 0) printf "  VRAM %.1f/%.1fG", u/1024, t/1024}')
-				echo "GGPU $use%%$temp$vram" || return ;;
+			*) show_temp "$deg" $hot_gpu; vram=$(awk -v u="$used" -v t="$total" 'BEGIN {if (t > 0) printf "VRAM %.1f/%.1fG", u/1024, t/1024}')
+				echo "GGPU $use%%$temp" && echo "Y$vram" || return ;;
 		esac
 		sleep 5
 	done
@@ -153,7 +152,7 @@ stats() {
 			END {printf "%.1f/%.1fG", (t-f)/1048576, t/1048576}' /proc/meminfo)
 
 		read_temp "$cpu_sensor" $hot_cpu
-		echo "MCPU $cpu%%$temp  RAM $mem" || return
+		echo "MCPU $cpu%%$temp" && echo "RRAM $mem" || return
 		read_temp "$ssd_sensor" $hot_ssd
 		storage=""
 		[ -n "$temp" ] && storage="SSD$temp  "
@@ -164,39 +163,40 @@ stats() {
 	done
 }
 
-# sets $eth to the state of the wired connection
-eth_status() {
-	state=down
-	read -r state 2>/dev/null < /sys/class/net/enp4s0/operstate
-	if [ "$state" = up ]; then eth="ETH up"; else eth="%{F$alert}ETH down%{F-}"; fi
-}
-
-# sets $mouse to the wireless mouse battery: a percentage or a level, depending on
-# what the mouse reports, and "--" while it reports nothing (asleep or off)
-mouse_battery() {
-	mouse=""
-	for b in /sys/class/power_supply/hidpp_battery_*; do
-		[ -d "$b" ] || continue
-		cap="" level=""
-		[ -r "$b/capacity" ] && read -r cap 2>/dev/null < "$b/capacity"
-		[ -r "$b/capacity_level" ] && read -r level 2>/dev/null < "$b/capacity_level"
-		if [ -n "$cap" ]; then mouse="MOUSE $cap%%"
-		else case "$level" in
-			""|Unknown) mouse="%{F$dim}MOUSE --%{F-}" ;;
-			Low|Critical) mouse="%{F$alert}MOUSE $level%{F-}" ;;
-			*) mouse="MOUSE $level" ;;
-		esac; fi
+# prints "P<pending updates>". checkupdates runs once per boot (its files are in
+# XDG_RUNTIME_DIR, emptied on reboot) and again after pacman installs or removes
+# something: that changes the folder of installed packages, looked at every 10 seconds
+updates() {
+	command -v checkupdates >/dev/null || return
+	cache="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/bar-updates"
+	db=/var/lib/pacman
+	shown=""
+	while :; do
+		# not while pacman is still working
+		if [ ! -e "$db/db.lck" ] && { [ ! -f "$cache" ] || [ "$db/local" -nt "$cache.stamp" ]; }; then
+			touch "$cache.stamp"   # taken before the check, so a change during it counts
+			list=$(checkupdates 2>/dev/null)
+			case $? in
+				0) printf '%s\n' "$list" | wc -l > "$cache" ;;
+				2) echo 0 > "$cache" ;;   # nothing to update
+				*) rm -f "$cache"; sleep 20 ;;   # network not up: try again
+			esac
+		fi
+		count=""
+		[ -f "$cache" ] && read -r count < "$cache"
+		if [ "$count" != "$shown" ]; then
+			shown=$count text=""
+			[ -n "$count" ] && text="UPD $count"
+			echo "P$text" || return
+		fi
+		sleep 10
 	done
 }
 
-# prints "N<ethernet>", "B<mouse battery>" and "S<clock>" every 5 seconds
+# prints "S<clock>" every 5 seconds
 status() {
 	while :; do
 		# weekday in Portuguese, picked by number (1 = Monday) so the locale does not matter
-		eth_status
-		mouse_battery
-		echo "N$eth" || return
-		echo "B$mouse" || return
 		now=$(date '+%u %d/%m/%Y  %H:%M')
 		case "${now%% *}" in
 			1) day=Seg ;; 2) day=Ter ;; 3) day=Qua ;; 4) day=Qui ;;
@@ -209,12 +209,13 @@ status() {
 
 render() {
 	set -f
-	left="" left2="" right="" sys="" gpu="" disk="" vol="" mic="" eth="" mouse=""
+	left="" left2="" right="" sys="" gpu="" ram="" vram="" disk="" vol="" mic="" upd=""
 	while read -r line; do
 		case "$line" in
 		S*) right=${line#S} ;;
-		N*) eth=${line#N} ;;
-		B*) mouse=${line#B} ;;
+		P*) upd=${line#P} ;;
+		R*) ram=${line#R} ;;
+		Y*) vram=${line#Y} ;;
 		M*) sys=${line#M} ;;
 		G*) gpu=${line#G} ;;
 		D*) disk=${line#D} ;;
@@ -246,7 +247,8 @@ render() {
 			unset IFS ;;
 		esac
 		audio="$vol${vol:+${mic:+  }}$mic"
-		all="%{Sf}%{l}$left%{r}$sys${disk:+  }$disk${sys:+$sep}$gpu${gpu:+$sep}$eth${eth:+$sep}$audio${audio:+$sep}$mouse${mouse:+$sep}$right  "
+		hw="$sys${gpu:+  $gpu}${ram:+  $ram}${vram:+  $vram}${disk:+  $disk}"
+		all="%{Sf}%{l}$left%{r}$hw${hw:+$sep}$upd${upd:+$sep}$audio${audio:+$sep}$right  "
 		[ -z "$left2" ] || all="$all%{Sl}%{l}$left2%{r}$right  "
 		printf '%s\n' "$all" || exit
 	done
@@ -280,6 +282,7 @@ feed() {
 	gpu & listeners=$!
 	volume & listeners="$listeners $!"
 	stats & listeners="$listeners $!"
+	updates & listeners="$listeners $!"
 	fullscreen & listeners="$listeners $!"
 	"$HOME/vault/scripts/bar-cursor" "$height" "$font" 2>/dev/null & listeners="$listeners $!"
 	trap "" PIPE
