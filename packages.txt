@@ -68,7 +68,7 @@ ruff
 sudo
 sxhkd
 tailscale
-ttf-ibm-plex
+ttf-hack
 ty
 unzip
 vulkan-icd-loader

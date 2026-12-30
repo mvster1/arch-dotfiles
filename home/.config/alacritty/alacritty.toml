@@ -11,9 +11,9 @@ chars = "\u001B\r"
 
 [font]
 # 8.25 = 11 px, 9 = 12 px; whole pixels look sharpest
-size=10
-normal = {family = "IBM Plex Mono", style = "Medium"}
-bold = {family = "IBM Plex Mono", style = "Bold"}
+size=9
+normal = {family = "Hack", style = "Medium"}
+bold = {family = "Hack", style = "Bold"}
 
 [general]
 import = ["~/.config/alacritty/theme.toml"]

@@ -35,7 +35,7 @@ It has no Wi-Fi, Bluetooth, battery or touchpad, so the laptop's menus for those
 | Text files | mousepad |
 | Theme | adw-gtk3 and Faenza icons (light toolbar icons in dark mode), light or dark, through xsettingsd |
 | Cursor | Capitaine at 20 px, white in dark mode and dark in light mode |
-| Fonts | Noto Sans for programs and web pages, IBM Plex Mono for the terminal and rofi, Noto Sans Mono for other monospace text; the bar uses misc-fixed |
+| Fonts | Noto Sans for programs and web pages, Hack for the terminal and rofi, Noto Sans Mono for other monospace text; the bar uses misc-fixed |
 | Wallpaper and borders | Sunbather gradient, a light and a dark copy that follow the theme; only the focused window gets a coloured border (light grey in dark mode, blue in light mode), the others are black |
 | Clipboard | text and image history in rofi, kept in memory for the session |
 | Music | spotatui (Spotify Premium) |
