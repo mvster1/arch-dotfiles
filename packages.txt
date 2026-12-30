@@ -36,10 +36,12 @@ mousepad
 mpv
 neovim
 nicotine+
+nodejs
 noto-fonts
 noto-fonts-cjk
 noto-fonts-emoji
 noto-fonts-extra
+npm
 ntfs-3g
 nvidia-open
 nvidia-settings
@@ -65,6 +67,7 @@ rtkit
 ruff
 sudo
 sxhkd
+tailscale
 ttf-ibm-plex
 ty
 unzip

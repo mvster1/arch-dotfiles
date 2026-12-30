@@ -5,10 +5,11 @@
 #     left:  its desktops  (highlighted = current, underlined = has windows, dim = empty);
 #            click one to go to it (bar-cursor shows the pointer cursor over them)
 #     right: groups divided by a dim line:
-#              CPU usage and temperature, memory in use
-#              GPU usage and temperature
-#              SSD temperature, disk space in use
+#              CPU usage and temperature, memory, SSD temperature, disk space
+#              GPU usage, temperature and memory
+#              wired connection
 #              volume and microphone
+#              mouse battery
 #              date and time
 #   other monitor: its desktops, date and time
 #
@@ -34,9 +35,30 @@ hot_gpu=80
 hot_ssd=60
 # two spaces inside a group of readings, a dim line between groups
 sep="  %{F$dim}|%{F-}  "
-font="-misc-fixed-medium-r-normal--18-120-100-100-c-90-iso10646-1"
+font="-misc-fixed-medium-r-normal--14-130-75-75-c-70-iso10646-1"
+# here /usr/share/fonts/misc has no fonts.dir index and X fails to load the .gz file,
+# so lemonbar falls back to a small font: keep an unpacked, indexed copy of our own
+fontdir="$HOME/.local/share/fonts/bar"
+if [ ! -f "$fontdir/7x14.pcf" ]; then
+	mkdir -p "$fontdir"
+	gzip -dc /usr/share/fonts/misc/7x14.pcf.gz > "$fontdir/7x14.pcf"
+	printf '1\n7x14.pcf %s\n' "$font" > "$fontdir/fonts.dir"
+fi
+xset q 2>/dev/null | grep -q "$fontdir" || xset +fp "$fontdir"
+xset fp rehash
 
 command -v lemonbar >/dev/null || { echo "bar: missing package: lemonbar (AUR), run install.sh" >&2; exit 1; }
+# stop older copies of this script first: their listeners, then the shells, then
+# any lemonbar. Nothing of this copy is running yet apart from $$ itself
+old=""
+for p in $(pgrep -u "$(id -u)" -f '^/bin/sh ([^ ]*/)?bar$'); do
+	[ "$p" -ne $$ ] && old="$old $p"
+done
+# list every child before killing anything: a child whose parent is already gone
+# can no longer be found
+kids=""
+for p in $old; do kids="$kids $(pgrep -P "$p")"; done
+[ -n "$old" ] && kill $old $kids 2>/dev/null
 pkill -u "$(id -u)" -x lemonbar
 
 # prints "W<state>" whenever a desktop or window changes
@@ -86,16 +108,19 @@ read_temp() {
 	show_temp $(( (milli + 500) / 1000 )) "$2"
 }
 
-# prints "G<gpu usage and temperature>" every 5 seconds
+# prints "G<gpu usage, temperature and memory>" every 5 seconds
 gpu() {
 	command -v nvidia-smi >/dev/null || return
 	while :; do
-		line=$(nvidia-smi --query-gpu=utilization.gpu,temperature.gpu --format=csv,noheader,nounits 2>/dev/null)
-		use=${line%%,*} deg=${line##*, }
+		line=$(nvidia-smi --query-gpu=utilization.gpu,temperature.gpu,memory.used,memory.total --format=csv,noheader,nounits 2>/dev/null)
+		IFS=', ' read -r use deg used total <<END
+$line
+END
 		deg=${deg%%.*}   # the driver may add decimals
 		case "$use$deg" in
 			""|*[!0-9]*) echo G || return ;;   # driver not ready
-			*) show_temp "$deg" $hot_gpu; echo "GGPU $use%%$temp" || return ;;
+			*) show_temp "$deg" $hot_gpu; vram=$(awk -v u="$used" -v t="$total" 'BEGIN {if (t > 0) printf "  VRAM %.1f/%.1fG", u/1024, t/1024}')
+				echo "GGPU $use%%$temp$vram" || return ;;
 		esac
 		sleep 5
 	done
@@ -128,7 +153,7 @@ stats() {
 			END {printf "%.1f/%.1fG", (t-f)/1048576, t/1048576}' /proc/meminfo)
 
 		read_temp "$cpu_sensor" $hot_cpu
-		echo "MCPU $cpu%%$temp  MEM $mem" || return
+		echo "MCPU $cpu%%$temp  RAM $mem" || return
 		read_temp "$ssd_sensor" $hot_ssd
 		storage=""
 		[ -n "$temp" ] && storage="SSD$temp  "
@@ -139,10 +164,39 @@ stats() {
 	done
 }
 
-# prints "S<clock>" every 5 seconds
+# sets $eth to the state of the wired connection
+eth_status() {
+	state=down
+	read -r state 2>/dev/null < /sys/class/net/enp4s0/operstate
+	if [ "$state" = up ]; then eth="ETH up"; else eth="%{F$alert}ETH down%{F-}"; fi
+}
+
+# sets $mouse to the wireless mouse battery: a percentage or a level, depending on
+# what the mouse reports, and "--" while it reports nothing (asleep or off)
+mouse_battery() {
+	mouse=""
+	for b in /sys/class/power_supply/hidpp_battery_*; do
+		[ -d "$b" ] || continue
+		cap="" level=""
+		[ -r "$b/capacity" ] && read -r cap 2>/dev/null < "$b/capacity"
+		[ -r "$b/capacity_level" ] && read -r level 2>/dev/null < "$b/capacity_level"
+		if [ -n "$cap" ]; then mouse="MOUSE $cap%%"
+		else case "$level" in
+			""|Unknown) mouse="%{F$dim}MOUSE --%{F-}" ;;
+			Low|Critical) mouse="%{F$alert}MOUSE $level%{F-}" ;;
+			*) mouse="MOUSE $level" ;;
+		esac; fi
+	done
+}
+
+# prints "N<ethernet>", "B<mouse battery>" and "S<clock>" every 5 seconds
 status() {
 	while :; do
 		# weekday in Portuguese, picked by number (1 = Monday) so the locale does not matter
+		eth_status
+		mouse_battery
+		echo "N$eth" || return
+		echo "B$mouse" || return
 		now=$(date '+%u %d/%m/%Y  %H:%M')
 		case "${now%% *}" in
 			1) day=Seg ;; 2) day=Ter ;; 3) day=Qua ;; 4) day=Qui ;;
@@ -155,10 +209,12 @@ status() {
 
 render() {
 	set -f
-	left="" left2="" right="" sys="" gpu="" disk="" vol="" mic=""
+	left="" left2="" right="" sys="" gpu="" disk="" vol="" mic="" eth="" mouse=""
 	while read -r line; do
 		case "$line" in
 		S*) right=${line#S} ;;
+		N*) eth=${line#N} ;;
+		B*) mouse=${line#B} ;;
 		M*) sys=${line#M} ;;
 		G*) gpu=${line#G} ;;
 		D*) disk=${line#D} ;;
@@ -190,7 +246,7 @@ render() {
 			unset IFS ;;
 		esac
 		audio="$vol${vol:+${mic:+  }}$mic"
-		all="%{Sf}%{l}$left%{r}$sys${sys:+$sep}$gpu${gpu:+$sep}$disk${disk:+$sep}$audio${audio:+$sep}$right  "
+		all="%{Sf}%{l}$left%{r}$sys${disk:+  }$disk${sys:+$sep}$gpu${gpu:+$sep}$eth${eth:+$sep}$audio${audio:+$sep}$mouse${mouse:+$sep}$right  "
 		[ -z "$left2" ] || all="$all%{Sl}%{l}$left2%{r}$right  "
 		printf '%s\n' "$all" || exit
 	done
